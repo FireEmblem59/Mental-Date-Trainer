@@ -1,67 +1,129 @@
 # 🧠 Brain Gym - Hub de Jeux de Mémoire
 
-Un hub web moderne et élégant regroupant deux applications conçues pour entraîner votre cerveau, optimiser votre mémoire de travail et maîtriser le calcul mental des jours de la semaine.
+Un hub web moderne regroupant deux jeux conçus pour entraîner la mémoire de travail, développer le calcul mental et améliorer les capacités de mémorisation.
 
-Ce projet est prêt à être déployé instantanément et gratuitement sur **GitHub Pages** !
-
----
-
-## 🎮 Jeux inclus
-
-### 1. 📅 Mental Date Trainer (`date-trainer.html`)
-
-- **Objectif :** Deviner instantanément le jour de la semaine correspondant à une date historique générée au hasard (de l'an 1 jusqu'à 28 000 !).
-- **Fonctionnalités :**
-  - Quatre niveaux de difficulté (Facile, Standard, Historique, Extrême).
-  - Gestion des années bissextiles.
-  - Système d'explication pas à pas et mémento interactif pour apprendre la méthode du calendrier de Doomsday / calcul modulaire.
-  - Compteur de séries de victoires (streak).
-
-### 2. 🃏 Memory PASS Pro (`memory-pass.html`)
-
-- **Objectif :** Mémoriser une série de cartes à jouer (valeur et couleur) et reconstruire la séquence exacte.
-- **Fonctionnalités :**
-  - Progression de niveau adaptative (plus de cartes en cas de victoire, moins en cas d'erreur).
-  - Chronomètre de mémorisation en temps réel.
-  - Tableau de bord statistique complet sauvegardé localement (`localStorage`).
-  - Graphique d'évolution de niveau et graphique en barres du temps de mémorisation moyen par niveau (via _Chart.js_).
+Le projet est entièrement réalisé en **HTML, CSS et JavaScript** et peut être déployé gratuitement sur **GitHub Pages**, sans installation ni serveur.
 
 ---
 
-## 📂 Structure des Fichiers
+## ✨ Fonctionnalités
+
+- 🎮 Deux jeux indépendants réunis dans une interface unique.
+- 📱 Interface responsive compatible ordinateur, tablette et mobile.
+- 💾 Sauvegarde automatique des statistiques grâce à `localStorage`.
+- 🌙 Design moderne avec **Tailwind CSS**.
+- ⚡ Aucune dépendance côté serveur.
+
+---
+
+# 🎮 Jeux inclus
+
+## 📅 Mental Date Trainer
+
+Entraînez-vous à retrouver le **jour de la semaine** correspondant à une date générée aléatoirement.
+
+### Fonctionnalités
+
+- Plusieurs niveaux de difficulté :
+  - Facile
+  - Standard
+  - Historique
+  - Extrême
+- Dates générées de l'an **1 jusqu'à 28 000**.
+- Gestion complète des années bissextiles.
+- Explications détaillées des calculs.
+- Méthode Doomsday / calcul modulaire.
+- Compteur de séries de victoires (_streak_).
+
+---
+
+## 🃏 Memory PASS Pro
+
+Mémorisez une suite de cartes puis reconstruisez-la dans le bon ordre.
+
+### Fonctionnalités
+
+- Difficulté adaptative.
+- Nombre de cartes évolutif.
+- Chronomètre de mémorisation.
+- Sauvegarde automatique des statistiques.
+- Historique des performances.
+- Graphiques interactifs avec **Chart.js**.
+
+---
+
+# 📂 Structure du projet
 
 ```text
-├── index.html           # La page d'accueil (Le Hub)
-├── date-trainer.html    # Jeu "Mental Date Trainer" (avec bouton de retour au Hub)
-├── memory-pass.html     # Jeu "Memory PASS Pro" (avec bouton de retour au Hub)
-└── README.md            # Ce fichier de présentation et d'instructions
+Brain-Gym/
+│
+├── index.html            # Hub principal
+├── date-trainer.html     # Mental Date Trainer
+├── memory-pass.html      # Memory PASS Pro
+└── README.md
 ```
 
 ---
 
-## 🚀 Comment l'utiliser et le déployer ?
+# 🛠️ Technologies utilisées
 
-### Option A : En local (Sur votre ordinateur)
-
-1. Téléchargez les fichiers ou clonez le dépôt.
-2. Double-cliquez sur `index.html` pour ouvrir le Hub directement dans votre navigateur web préféré. Aucun serveur ou installation n'est requis !
-
-### Option B : Déploiement gratuit sur GitHub (Recommandé)
-
-1. **Créez un dépôt sur GitHub** : Allez sur [github.com](https://github.com) et créez un nouveau dépôt public (ex: `brain-gym`).
-2. **Ajoutez les fichiers** : Importez les quatre fichiers (`index.html`, `date-trainer.html`, `memory-pass.html`, `README.md`) à la racine du dépôt.
-3. **Activez GitHub Pages** :
-   - Allez dans l'onglet **Settings** (Paramètres) de votre dépôt.
-   - Dans le menu latéral de gauche, cliquez sur **Pages**.
-   - Dans la section **Build and deployment**, choisissez la branche `main` (ou `master`) et le dossier `/ (root)`.
-   - Cliquez sur **Save** (Enregistrer).
-4. **Jouez !** : Après environ 1 minute, GitHub vous fournira un lien de type `https://votre-pseudo.github.io/votre-repo/` pour accéder à vos jeux en ligne de n'importe où !
+- HTML5
+- CSS3
+- JavaScript (Vanilla)
+- Tailwind CSS
+- Chart.js
+- localStorage
 
 ---
 
-## 🛠️ Technologies utilisées
+# 📸 Aperçu
 
-- **HTML5** & **CSS3** pour la structure et les animations.
-- **Tailwind CSS** (via CDN) pour un design sombre "Slate" moderne, responsive et harmonisé sur toutes les pages.
-- **Chart.js** (via CDN) pour l'affichage dynamique des statistiques de mémoire.
-- **JavaScript (Vanilla)** pour la logique des jeux et la persistance locale des données.
+```
+🧠 Brain Gym
+│
+├── 📅 Mental Date Trainer
+│     ├── Calcul du jour de la semaine
+│     ├── Explications
+│     └── Streak
+│
+└── 🃏 Memory PASS Pro
+      ├── Séquences de cartes
+      ├── Statistiques
+      └── Graphiques
+```
+
+---
+
+# 🎯 Objectifs pédagogiques
+
+Ces jeux permettent de développer :
+
+- 🧠 la mémoire de travail
+- ⚡ la vitesse de calcul mental
+- 📅 la maîtrise du calendrier
+- 🎴 la mémorisation visuelle
+- 🎯 la concentration
+- 📈 le suivi de progression
+
+---
+
+# 📄 Licence
+
+Projet open source.
+
+Vous êtes libre de :
+
+- utiliser ;
+- modifier ;
+- améliorer ;
+- partager.
+
+Une attribution est appréciée.
+
+---
+
+# ⭐ Soutenir le projet
+
+Si ce projet vous plaît, pensez à laisser une ⭐ sur GitHub.
+
+Bon entraînement !
