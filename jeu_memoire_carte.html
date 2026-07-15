@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Memory PASS Pro - Entraînement</title>
+    <!-- Tailwind CSS pour un design moderne sans effort -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      body {
+        background-color: #0f172a;
+        color: #f8fafc;
+        font-family: "Inter", sans-serif;
+      }
+      .card {
+        width: 80px;
+        height: 120px;
+        perspective: 1000px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+      }
+      .card-inner {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+      }
+      .card.flipped .card-inner {
+        transform: rotateY(180deg);
+      }
+      .card-front,
+      .card-back {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        backface-visibility: hidden;
+        border-radius: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+      }
+      .card-front {
+        background-color: white;
+      }
+      .card-back {
+        background-image:
+          repeating-linear-gradient(
+            45deg,
+            #1e293b 25%,
+            transparent 25%,
+            transparent 75%,
+            #1e293b 75%,
+            #1e293b
+          ),
+          repeating-linear-gradient(
+            45deg,
+            #1e293b 25%,
+            #0f172a 25%,
+            #0f172a 75%,
+            #1e293b 75%,
+            #1e293b
+          );
+        background-position:
+          0 0,
+          10px 10px;
+        background-size: 20px 20px;
+        border: 2px solid #cbd5e1;
+        transform: rotateY(180deg);
+      }
+      .red {
+        color: #ef4444;
+      }
+      .black {
+        color: #0f172a;
+      }
+      .active-slot {
+        box-shadow: 0 0 0 4px #3b82f6;
+      }
+
+      /* Cacher la scrollbar mais garder le scroll */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-slate-800 p-4 shadow-lg flex justify-between items-center">
+      <h1 class="text-2xl font-extrabold text-blue-400">🧠 Memory PASS Pro</h1>
+      <div class="space-x-4">
+        <button
+          onclick="switchTab('game')"
+          id="btn-tab-game"
+          class="px-4 py-2 bg-blue-600 rounded font-bold hover:bg-blue-500 transition"
+        >
+          Jeu
+        </button>
+        <button
+          onclick="switchTab('stats')"
+          id="btn-tab-stats"
+          class="px-4 py-2 bg-slate-600 rounded font-bold hover:bg-slate-500 transition"
+        >
+          Statistiques
+        </button>
+      </div>
+    </nav>
+
+    <!-- Zone de Jeu -->
+    <main
+      id="tab-game"
+      class="flex-grow flex flex-col items-center p-6 w-full max-w-5xl mx-auto"
+    >
+      <!-- Info Bar -->
+      <div
+        class="flex justify-between w-full bg-slate-800 p-4 rounded-xl shadow mb-8"
+      >
+        <div class="text-lg">
+          Niveau actuel :
+          <span id="level-display" class="font-bold text-blue-400 text-2xl"
+            >5</span
+          >
+          cartes
+        </div>
+        <div class="text-lg" id="timer-container" style="display: none">
+          Chrono :
+          <span id="timer-display" class="font-mono text-yellow-400 text-2xl"
+            >0.0</span
+          >
+          s
+        </div>
+      </div>
+
+      <!-- Zone des cartes -->
+      <div
+        id="cards-container"
+        class="flex flex-wrap justify-center gap-4 mb-8 min-h-[140px] w-full"
+      >
+        <!-- Les cartes seront injectées ici -->
+      </div>
+
+      <!-- Contrôles Principaux -->
+      <button
+        id="btn-action"
+        onclick="startGame()"
+        class="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full text-xl font-bold shadow-lg shadow-emerald-900 transition-all transform hover:scale-105"
+      >
+        Démarrer la partie
+      </button>
+
+      <!-- Interface de saisie (cachée par défaut) -->
+      <div
+        id="input-ui"
+        class="w-full mt-8 bg-slate-800 p-6 rounded-xl shadow-lg hidden"
+      >
+        <h3 class="text-center text-xl font-bold mb-4">
+          Reconstruis la séquence (Clique sur une carte vide)
+        </h3>
+
+        <div class="grid grid-cols-2 gap-8">
+          <!-- Valeurs -->
+          <div>
+            <h4 class="text-center mb-2 text-slate-400">Valeur</h4>
+            <div class="grid grid-cols-4 gap-2">
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('A')"
+              >
+                A
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('2')"
+              >
+                2
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('3')"
+              >
+                3
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('4')"
+              >
+                4
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('5')"
+              >
+                5
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('6')"
+              >
+                6
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('7')"
+              >
+                7
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('8')"
+              >
+                8
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('9')"
+              >
+                9
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('10')"
+              >
+                10
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('V')"
+              >
+                V
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold"
+                onclick="selectValue('D')"
+              >
+                D
+              </button>
+              <button
+                class="val-btn bg-slate-700 p-3 rounded hover:bg-slate-600 font-bold col-span-4"
+                onclick="selectValue('R')"
+              >
+                R
+              </button>
+            </div>
+          </div>
+          <!-- Couleurs -->
+          <div>
+            <h4 class="text-center mb-2 text-slate-400">Couleur</h4>
+            <div class="grid grid-cols-2 gap-2 h-full pb-10">
+              <button
+                class="suit-btn bg-slate-700 p-3 rounded hover:bg-slate-600 text-3xl red"
+                onclick="selectSuit('♥')"
+              >
+                ♥
+              </button>
+              <button
+                class="suit-btn bg-slate-700 p-3 rounded hover:bg-slate-600 text-3xl red"
+                onclick="selectSuit('♦')"
+              >
+                ♦
+              </button>
+              <button
+                class="suit-btn bg-slate-700 p-3 rounded hover:bg-slate-600 text-3xl black"
+                onclick="selectSuit('♣')"
+              >
+                ♣
+              </button>
+              <button
+                class="suit-btn bg-slate-700 p-3 rounded hover:bg-slate-600 text-3xl black"
+                onclick="selectSuit('♠')"
+              >
+                ♠
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-center mt-6">
+          <button
+            id="btn-validate"
+            onclick="checkAnswers()"
+            class="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-lg font-bold shadow hidden"
+          >
+            Vérifier mon résultat
+          </button>
+        </div>
+      </div>
+
+      <!-- Résultat de la manche -->
+      <div
+        id="result-message"
+        class="text-2xl font-bold mt-8 text-center hidden"
+      ></div>
+    </main>
+
+    <!-- Zone de Statistiques -->
+    <main id="tab-stats" class="flex-grow p-6 w-full max-w-5xl mx-auto hidden">
+      <h2
+        class="text-3xl font-bold mb-6 text-blue-400 border-b border-slate-700 pb-2"
+      >
+        Tes Statistiques de Mémorisation
+      </h2>
+
+      <div class="grid grid-cols-3 gap-4 mb-8 text-center">
+        <div class="bg-slate-800 p-4 rounded-xl shadow">
+          <div class="text-slate-400 text-sm">Parties jouées</div>
+          <div id="stat-total" class="text-3xl font-bold text-white">0</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl shadow">
+          <div class="text-slate-400 text-sm">Niveau Maximum Atteint</div>
+          <div id="stat-max" class="text-3xl font-bold text-emerald-400">0</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl shadow">
+          <div class="text-slate-400 text-sm">Taux de réussite</div>
+          <div id="stat-winrate" class="text-3xl font-bold text-blue-400">
+            0%
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-800 p-6 rounded-xl shadow mb-8">
+        <h3 class="text-xl font-bold mb-4 text-center">
+          Évolution de ta progression (Cartes retenues au fil du temps)
+        </h3>
+        <canvas id="progressionChart"></canvas>
+      </div>
+
+      <div class="bg-slate-800 p-6 rounded-xl shadow">
+        <h3 class="text-xl font-bold mb-4 text-center">
+          Temps de mémorisation par nombre de cartes
+        </h3>
+        <canvas id="timeChart"></canvas>
+      </div>
+
+      <div class="text-center mt-8">
+        <button
+          onclick="resetStats()"
+          class="px-4 py-2 bg-red-900/50 hover:bg-red-600 text-red-200 rounded transition"
+        >
+          Réinitialiser les statistiques
+        </button>
+      </div>
+    </main>
+
+    <script>
+      // --- DONNÉES ET ÉTATS ---
+      const suits = ["♥", "♦", "♣", "♠"];
+      const values = [
+        "A",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "V",
+        "D",
+        "R",
+      ];
+
+      let level = 5;
+      let targetCards = [];
+      let userGuesses = [];
+      let activeCardIndex = -1;
+
+      let startTime;
+      let memoTime = 0;
+      let timerInterval;
+      let gameState = "idle"; // idle, memorizing, recalling, results
+
+      let stats = JSON.parse(localStorage.getItem("memoryPassStats")) || [];
+
+      // --- GÉNÉRATION DE CARTES ---
+      function getRandomCard() {
+        return {
+          value: values[Math.floor(Math.random() * values.length)],
+          suit: suits[Math.floor(Math.random() * suits.length)],
+        };
+      }
+
+      function generateDeck(n) {
+        let deck = [];
+        // Empêcher les doublons parfaits dans la même manche pour éviter la confusion
+        while (deck.length < n) {
+          let card = getRandomCard();
+          let exists = deck.some(
+            (c) => c.value === card.value && c.suit === card.suit,
+          );
+          if (!exists) deck.push(card);
+        }
+        return deck;
+      }
+
+      // --- MOTEUR DU JEU ---
+      function startGame() {
+        if (gameState === "memorizing") return hideCards();
+        if (gameState === "recalling") return;
+
+        gameState = "memorizing";
+        targetCards = generateDeck(level);
+        userGuesses = Array(level).fill(null);
+        activeCardIndex = -1;
+
+        document.getElementById("input-ui").classList.add("hidden");
+        document.getElementById("btn-validate").classList.add("hidden");
+        document.getElementById("result-message").classList.add("hidden");
+        document.getElementById("timer-container").style.display = "block";
+
+        let btnAction = document.getElementById("btn-action");
+        btnAction.textContent = "Cacher les cartes";
+        btnAction.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
+        btnAction.classList.add("bg-orange-500", "hover:bg-orange-400");
+        btnAction.style.display = "block";
+
+        renderCards(targetCards, true);
+
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+          let t = (Date.now() - startTime) / 1000;
+          document.getElementById("timer-display").innerText = t.toFixed(1);
+        }, 100);
+      }
+
+      function hideCards() {
+        clearInterval(timerInterval);
+        memoTime = (Date.now() - startTime) / 1000;
+        gameState = "recalling";
+
+        document.getElementById("btn-action").style.display = "none";
+        document.getElementById("input-ui").classList.remove("hidden");
+
+        renderCards(userGuesses, false, true);
+        selectCardSlot(0); // Sélectionne la 1ere carte automatiquement
+      }
+
+      function checkAnswers() {
+        // Vérifie si tout est rempli
+        if (userGuesses.some((g) => !g || !g.value || !g.suit)) {
+          alert("Tu dois remplir toutes les cartes avant de valider !");
+          return;
+        }
+
+        gameState = "results";
+        let isCorrect = true;
+
+        // Comparaison
+        for (let i = 0; i < level; i++) {
+          let c1 = targetCards[i];
+          let c2 = userGuesses[i];
+          if (c1.value !== c2.value || c1.suit !== c2.suit) {
+            isCorrect = false;
+            break;
+          }
+        }
+
+        // Retourner les cartes pour montrer la correction
+        renderCorrection();
+
+        // Gestion du niveau et message
+        let msgBox = document.getElementById("result-message");
+        msgBox.classList.remove("hidden");
+
+        if (isCorrect) {
+          msgBox.innerHTML = `🔥 Parfait ! Tu as mémorisé ${level} cartes en ${memoTime.toFixed(1)}s.<br><span class="text-emerald-400">On passe à ${level + 1} cartes !</span>`;
+          msgBox.className = "text-2xl font-bold mt-8 text-center text-white";
+          saveStat(level, memoTime, true);
+          level++;
+        } else {
+          msgBox.innerHTML = `❌ Aïe, erreur ! Tu t'es trompé.<br><span class="text-orange-400">On redescend à ${Math.max(3, level - 1)} cartes.</span>`;
+          msgBox.className = "text-2xl font-bold mt-8 text-center text-white";
+          saveStat(level, memoTime, false);
+          if (level > 3) level--; // Minimum 3 cartes pour pas que ce soit trop facile
+        }
+
+        document.getElementById("level-display").innerText = level;
+        document.getElementById("input-ui").classList.add("hidden");
+
+        let btnAction = document.getElementById("btn-action");
+        btnAction.textContent = "Rejouer";
+        btnAction.classList.remove("bg-orange-500", "hover:bg-orange-400");
+        btnAction.classList.add("bg-emerald-600", "hover:bg-emerald-500");
+        btnAction.style.display = "block";
+
+        updateCharts(); // Met à jour les graphiques en arrière-plan
+      }
+
+      // --- AFFICHAGE (RENDU) ---
+      function getColorClass(suit) {
+        return suit === "♥" || suit === "♦" ? "red" : "black";
+      }
+
+      function renderCards(cardsArray, faceUp, interactive = false) {
+        const container = document.getElementById("cards-container");
+        container.innerHTML = "";
+
+        cardsArray.forEach((card, index) => {
+          let div = document.createElement("div");
+          div.className = `card ${!faceUp ? "flipped" : ""}`;
+          div.id = `card-slot-${index}`;
+
+          if (interactive) {
+            div.onclick = () => selectCardSlot(index);
+          }
+
+          let valStr = card && card.value ? card.value : "?";
+          let suitStr = card && card.suit ? card.suit : "";
+          let colorClass =
+            card && card.suit ? getColorClass(card.suit) : "black";
+
+          div.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front ${colorClass}">
+                            <div class="text-lg">${valStr}</div>
+                            <div class="text-3xl">${suitStr}</div>
+                        </div>
+                        <div class="card-back"></div>
+                    </div>
+                `;
+          container.appendChild(div);
+        });
+      }
+
+      function renderCorrection() {
+        const container = document.getElementById("cards-container");
+        container.innerHTML = "";
+
+        targetCards.forEach((card, index) => {
+          let div = document.createElement("div");
+          div.className = "card relative mx-2"; // Un peu plus d'espace
+
+          let userCard = userGuesses[index];
+          let isRight =
+            userCard &&
+            userCard.value === card.value &&
+            userCard.suit === card.suit;
+
+          let valStr = card.value;
+          let suitStr = card.suit;
+          let colorClass = getColorClass(card.suit);
+
+          // Cadre vert ou rouge selon la réponse
+          let borderClass = isRight
+            ? "border-4 border-emerald-500"
+            : "border-4 border-red-500";
+
+          div.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front ${colorClass} ${borderClass}">
+                            <div class="text-lg">${valStr}</div>
+                            <div class="text-3xl">${suitStr}</div>
+                        </div>
+                    </div>
+                `;
+
+          // Si faux, on affiche ce que l'utilisateur a mis en dessous
+          if (!isRight) {
+            let userText =
+              userCard && userCard.value
+                ? `${userCard.value}${userCard.suit}`
+                : "Rien";
+            let wrongBadge = document.createElement("div");
+            wrongBadge.className =
+              "absolute -bottom-8 left-0 w-full text-center text-red-400 font-bold text-sm whitespace-nowrap";
+            wrongBadge.innerText = `Toi: ${userText}`;
+            div.appendChild(wrongBadge);
+          }
+
+          container.appendChild(div);
+        });
+      }
+
+      // --- LOGIQUE DE SAISIE UI ---
+      function selectCardSlot(index) {
+        if (gameState !== "recalling") return;
+        activeCardIndex = index;
+
+        // Retirer la surbrillance partout
+        for (let i = 0; i < level; i++) {
+          let el = document.getElementById(`card-slot-${i}`);
+          if (el) el.classList.remove("active-slot");
+        }
+        // Ajouter sur la cible
+        document
+          .getElementById(`card-slot-${index}`)
+          .classList.add("active-slot");
+      }
+
+      function selectValue(val) {
+        if (activeCardIndex === -1) return;
+        if (!userGuesses[activeCardIndex]) userGuesses[activeCardIndex] = {};
+        userGuesses[activeCardIndex].value = val;
+        updateSlotUI(activeCardIndex);
+        checkAutoAdvance();
+      }
+
+      function selectSuit(suit) {
+        if (activeCardIndex === -1) return;
+        if (!userGuesses[activeCardIndex]) userGuesses[activeCardIndex] = {};
+        userGuesses[activeCardIndex].suit = suit;
+        updateSlotUI(activeCardIndex);
+        checkAutoAdvance();
+      }
+
+      function updateSlotUI(index) {
+        let el = document.getElementById(`card-slot-${index}`);
+        let card = userGuesses[index];
+        if (el && card) {
+          // On retourne la carte visuellement
+          el.classList.remove("flipped");
+          let front = el.querySelector(".card-front");
+          let valStr = card.value || "?";
+          let suitStr = card.suit || "";
+
+          front.className = `card-front ${card.suit ? getColorClass(card.suit) : "black"}`;
+          front.innerHTML = `
+                    <div class="text-lg">${valStr}</div>
+                    <div class="text-3xl">${suitStr}</div>
+                `;
+        }
+      }
+
+      function checkAutoAdvance() {
+        let card = userGuesses[activeCardIndex];
+        // Si la carte a une valeur ET une couleur, on passe à la suivante
+        if (card && card.value && card.suit) {
+          if (activeCardIndex < level - 1) {
+            selectCardSlot(activeCardIndex + 1);
+          } else {
+            // Si on est à la dernière, on affiche le bouton Valider
+            document.getElementById("btn-validate").classList.remove("hidden");
+          }
+        }
+      }
+
+      // --- STATISTIQUES & SAUVEGARDE ---
+      function saveStat(lvl, time, correct) {
+        stats.push({
+          date: new Date().toISOString(),
+          level: lvl,
+          time: time,
+          correct: correct,
+        });
+        localStorage.setItem("memoryPassStats", JSON.stringify(stats));
+        updateStatsDashboard();
+      }
+
+      function resetStats() {
+        if (
+          confirm(
+            "Tu es sûr de vouloir effacer tout ton historique d'entraînement ?",
+          )
+        ) {
+          stats = [];
+          localStorage.removeItem("memoryPassStats");
+          updateStatsDashboard();
+          updateCharts();
+        }
+      }
+
+      // --- GESTION DES ONGLETS ---
+      function switchTab(tab) {
+        document.getElementById("tab-game").classList.add("hidden");
+        document.getElementById("tab-stats").classList.add("hidden");
+        document.getElementById("btn-tab-game").className =
+          "px-4 py-2 bg-slate-600 rounded font-bold hover:bg-slate-500 transition";
+        document.getElementById("btn-tab-stats").className =
+          "px-4 py-2 bg-slate-600 rounded font-bold hover:bg-slate-500 transition";
+
+        if (tab === "game") {
+          document.getElementById("tab-game").classList.remove("hidden");
+          document.getElementById("btn-tab-game").className =
+            "px-4 py-2 bg-blue-600 rounded font-bold hover:bg-blue-500 transition";
+        } else {
+          document.getElementById("tab-stats").classList.remove("hidden");
+          document.getElementById("btn-tab-stats").className =
+            "px-4 py-2 bg-blue-600 rounded font-bold hover:bg-blue-500 transition";
+          updateStatsDashboard();
+          updateCharts();
+        }
+      }
+
+      // --- CHART.JS ET DASHBOARD ---
+      let progChartInstance = null;
+      let timeChartInstance = null;
+
+      function updateStatsDashboard() {
+        document.getElementById("stat-total").innerText = stats.length;
+
+        let maxLevel = stats.reduce(
+          (max, s) => (s.level > max ? s.level : max),
+          0,
+        );
+        document.getElementById("stat-max").innerText = maxLevel;
+
+        let wins = stats.filter((s) => s.correct).length;
+        let winrate =
+          stats.length > 0 ? Math.round((wins / stats.length) * 100) : 0;
+        document.getElementById("stat-winrate").innerText = winrate + "%";
+      }
+
+      function updateCharts() {
+        if (stats.length === 0) return;
+
+        // 1. Chart d'évolution (Niveau par partie)
+        const ctxProg = document
+          .getElementById("progressionChart")
+          .getContext("2d");
+        let labelsProg = stats.map((_, i) => `Partie ${i + 1}`);
+        let dataProg = stats.map((s) => s.level);
+        let colorsProg = stats.map((s) => (s.correct ? "#10b981" : "#ef4444")); // Vert si gagné, rouge si perdu
+
+        if (progChartInstance) progChartInstance.destroy();
+        progChartInstance = new Chart(ctxProg, {
+          type: "line",
+          data: {
+            labels: labelsProg,
+            datasets: [
+              {
+                label: "Nombre de cartes",
+                data: dataProg,
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59, 130, 246, 0.2)",
+                pointBackgroundColor: colorsProg,
+                pointRadius: 5,
+                fill: true,
+                tension: 0.3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: "#94a3b8", stepSize: 1 },
+                grid: { color: "#334155" },
+              },
+              x: {
+                ticks: { color: "#94a3b8", display: false }, // Cache les labels X s'il y en a trop
+                grid: { display: false },
+              },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+
+        // 2. Chart de temps moyen par niveau de cartes (Uniquement les réussites)
+        const ctxTime = document.getElementById("timeChart").getContext("2d");
+
+        // Calcul du temps moyen par niveau
+        let timePerLevel = {};
+        stats.forEach((s) => {
+          if (s.correct) {
+            if (!timePerLevel[s.level]) timePerLevel[s.level] = [];
+            timePerLevel[s.level].push(s.time);
+          }
+        });
+
+        let labelsTime = Object.keys(timePerLevel).sort((a, b) => a - b);
+        let dataTime = labelsTime.map((l) => {
+          let arr = timePerLevel[l];
+          let sum = arr.reduce((a, b) => a + b, 0);
+          return (sum / arr.length).toFixed(2);
+        });
+
+        if (timeChartInstance) timeChartInstance.destroy();
+        timeChartInstance = new Chart(ctxTime, {
+          type: "bar",
+          data: {
+            labels: labelsTime.map((l) => `${l} cartes`),
+            datasets: [
+              {
+                label: "Temps moyen (Secondes)",
+                data: dataTime,
+                backgroundColor: "#f59e0b",
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: "#94a3b8" },
+                grid: { color: "#334155" },
+                title: { display: true, text: "Secondes", color: "#cbd5e1" },
+              },
+              x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+      }
+
+      // Init au lancement
+      updateStatsDashboard();
+    </script>
+  </body>
+</html>

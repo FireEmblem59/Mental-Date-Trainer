@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mental Date Trainer - Entraînement Ultime</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4"
+  >
+    <div
+      class="max-w-lg w-full bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-6 space-y-6"
+    >
+      <!-- En-tête -->
+      <div
+        class="flex justify-between items-center border-b border-slate-700 pb-4"
+      >
+        <div>
+          <h1 class="text-2xl font-black text-amber-400 tracking-tight">
+            Mental Date Trainer
+          </h1>
+          <p class="text-xs text-slate-400">
+            Maîtrise le calcul mental des jours
+          </p>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400 font-semibold">Série actuelle</div>
+          <div id="streak" class="text-3xl font-black text-emerald-400">0</div>
+        </div>
+      </div>
+
+      <!-- Difficulté -->
+      <div
+        class="flex justify-between items-center bg-slate-850 p-3 rounded-xl border border-slate-750"
+      >
+        <label
+          for="difficulty"
+          class="text-xs font-bold text-slate-400 uppercase tracking-wider"
+          >Difficulté :</label
+        >
+        <select
+          id="difficulty"
+          class="bg-slate-700 text-white text-sm rounded-lg px-3 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+        >
+          <option value="easy">Facile (2000 - 2029)</option>
+          <option value="medium" selected>Standard (1900 - 2099)</option>
+          <option value="hard">Historique (1700 - 2199)</option>
+          <option value="extreme">Extrême (An 1 - 28000)</option>
+        </select>
+      </div>
+
+      <!-- Date à deviner -->
+      <div
+        class="text-center bg-slate-950/55 py-8 rounded-2xl border border-slate-700 shadow-inner"
+      >
+        <div
+          id="date-display"
+          class="text-3xl font-black tracking-wide text-white"
+        >
+          -- -- ----
+        </div>
+      </div>
+
+      <!-- Boutons des Jours -->
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          onclick="checkAnswer(1)"
+          class="day-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition"
+        >
+          Lundi
+        </button>
+        <button
+          onclick="checkAnswer(2)"
+          class="day-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition"
+        >
+          Mardi
+        </button>
+        <button
+          onclick="checkAnswer(3)"
+          class="day-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition"
+        >
+          Mercredi
+        </button>
+        <button
+          onclick="checkAnswer(4)"
+          class="day-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition"
+        >
+          Jeudi
+        </button>
+        <button
+          onclick="checkAnswer(5)"
+          class="day-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition"
+        >
+          Vendredi
+        </button>
+        <button
+          onclick="checkAnswer(6)"
+          class="day-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition"
+        >
+          Samedi
+        </button>
+        <div class="col-span-3 flex justify-center mt-1">
+          <button
+            onclick="checkAnswer(0)"
+            class="day-btn w-1/3 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition"
+          >
+            Dimanche
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedback & Aide -->
+      <div class="space-y-4">
+        <div
+          id="feedback"
+          class="text-center font-bold text-xl min-h-[30px]"
+        ></div>
+
+        <button
+          id="hint-toggle-btn"
+          onclick="toggleHint()"
+          class="w-full bg-slate-700/50 hover:bg-slate-700 text-slate-300 text-xs py-2.5 rounded-xl border border-slate-600/50 transition font-semibold"
+        >
+          Afficher l'explication & les codes (Aide)
+        </button>
+
+        <!-- Boîte d'aide enrichie -->
+        <div
+          id="hint-box"
+          class="hidden bg-slate-900/90 border border-amber-500/30 p-5 rounded-2xl text-sm text-slate-300 space-y-4 leading-relaxed"
+        >
+          <div>
+            <h4
+              class="font-extrabold text-amber-400 text-base mb-3 border-b border-slate-800 pb-1"
+            >
+              Détail du calcul pour cette date :
+            </h4>
+            <ul class="space-y-2">
+              <li>
+                • <strong>Jour :</strong>
+                <span id="hint-day" class="font-semibold text-white"></span>
+              </li>
+              <li>
+                • <strong>Code Mois :</strong>
+                <span id="hint-month" class="font-semibold text-white"></span>
+              </li>
+              <li>
+                • <strong>Code Siècle :</strong>
+                <span id="hint-century" class="font-semibold text-white"></span>
+              </li>
+              <li>
+                • <strong>Code Année :</strong>
+                <span id="hint-year" class="font-semibold text-white"></span>
+              </li>
+            </ul>
+            <div class="border-t border-slate-800 mt-3 pt-3 text-sm">
+              <strong class="text-amber-400">Formule :</strong>
+              <span id="hint-formula" class="text-white"></span>
+            </div>
+          </div>
+
+          <!-- Mémento des codes -->
+          <div class="border-t border-slate-800 pt-4 space-y-4">
+            <h4
+              class="font-extrabold text-amber-400 text-sm tracking-wider uppercase"
+            >
+              📚 Mémento de poche
+            </h4>
+
+            <!-- Tableau des Mois -->
+            <div class="space-y-1">
+              <span class="text-xs font-bold text-slate-400"
+                >Codes des Mois :</span
+              >
+              <div class="grid grid-cols-4 gap-1 text-center text-xs">
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Jan :</span> <strong>0</strong>
+                  <span class="text-emerald-400 text-[10px]">(6*)</span>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Fév :</span> <strong>3</strong>
+                  <span class="text-emerald-400 text-[10px]">(2*)</span>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Mar :</span> <strong>3</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Avr :</span> <strong>6</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Mai :</span> <strong>1</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Jui :</span> <strong>4</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Jul :</span> <strong>6</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Aoû :</span> <strong>2</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Sep :</span> <strong>5</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Oct :</span> <strong>0</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Nov :</span> <strong>3</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">Déc :</span> <strong>5</strong>
+                </div>
+              </div>
+              <p class="text-[10px] text-emerald-400">
+                * En vert : code si l'année est bissextile.
+              </p>
+            </div>
+
+            <!-- Tableau des Siècles -->
+            <div class="space-y-1">
+              <span class="text-xs font-bold text-slate-400"
+                >Codes des Siècles (Répétition 6, 4, 2, 0) :</span
+              >
+              <div class="grid grid-cols-4 gap-1 text-center text-xs">
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">1700 :</span> <strong>4</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">1800 :</span> <strong>2</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">1900 :</span> <strong>0</strong>
+                </div>
+                <div class="bg-slate-800 p-1 rounded">
+                  <span class="text-slate-400">2000 :</span> <strong>6</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prochaine date -->
+      <button
+        onclick="generateNewDate()"
+        class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-4 rounded-2xl transition shadow-lg active:scale-98 text-base"
+      >
+        Date suivante →
+      </button>
+    </div>
+
+    <script>
+      const moisNoms = [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre",
+      ];
+      const joursNoms = [
+        "dimanche",
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+      ];
+
+      let currentDay, currentMonthIdx, currentYear, correctDayIdx;
+      let streak = 0;
+
+      function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateNewDate() {
+        document.getElementById("feedback").innerHTML = "";
+        document.getElementById("hint-box").classList.add("hidden");
+        document.getElementById("hint-toggle-btn").textContent =
+          "Afficher l'explication & les codes (Aide)";
+        enableButtons(true);
+
+        const difficulty = document.getElementById("difficulty").value;
+        if (difficulty === "easy") {
+          currentYear = getRandomInt(2000, 2029);
+        } else if (difficulty === "medium") {
+          currentYear = getRandomInt(1900, 2099);
+        } else if (difficulty === "hard") {
+          currentYear = getRandomInt(1700, 2199);
+        } else {
+          currentYear = getRandomInt(1, 28000);
+        }
+
+        currentMonthIdx = getRandomInt(0, 11);
+
+        let maxDays = 31;
+        if (currentMonthIdx === 1) {
+          // Février
+          const isLeap =
+            (currentYear % 4 === 0 && currentYear % 100 !== 0) ||
+            currentYear % 400 === 0;
+          maxDays = isLeap ? 29 : 28;
+        } else if ([3, 5, 8, 10].includes(currentMonthIdx)) {
+          maxDays = 30;
+        }
+        currentDay = getRandomInt(1, maxDays);
+
+        correctDayIdx = calculateDayOfWeek(
+          currentDay,
+          currentMonthIdx,
+          currentYear,
+        );
+
+        document.getElementById("date-display").textContent =
+          `${currentDay} ${moisNoms[currentMonthIdx]} ${currentYear}`;
+        prepareHints();
+      }
+
+      function calculateDayOfWeek(d, mIdx, y) {
+        const isLeap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+        let monthCodes = [0, 3, 3, 6, 1, 4, 6, 2, 5, 0, 3, 5];
+        if (isLeap) {
+          monthCodes[0] = 6;
+          monthCodes[1] = 2;
+        }
+
+        let siecle = Math.floor(y / 100);
+        let codeSiecle = 6 - 2 * (siecle % 4);
+        if (codeSiecle < 0) codeSiecle += 7;
+        codeSiecle = codeSiecle % 7;
+
+        let lastTwoDigits = y % 100;
+        if (lastTwoDigits < 0) lastTwoDigits += 100;
+        let codeAnnee = Math.floor(lastTwoDigits / 4) + lastTwoDigits;
+
+        let total = (d + monthCodes[mIdx] + codeSiecle + codeAnnee) % 7;
+        if (total < 0) total += 7;
+        return total;
+      }
+
+      function prepareHints() {
+        const isLeap =
+          (currentYear % 4 === 0 && currentYear % 100 !== 0) ||
+          currentYear % 400 === 0;
+        let monthCodes = [0, 3, 3, 6, 1, 4, 6, 2, 5, 0, 3, 5];
+        if (isLeap) {
+          monthCodes[0] = 6;
+          monthCodes[1] = 2;
+        }
+        const mc = monthCodes[currentMonthIdx];
+
+        let siecle = Math.floor(currentYear / 100);
+        let sc = 6 - 2 * (siecle % 4);
+        if (sc < 0) sc += 7;
+        sc = sc % 7;
+
+        let lastTwoDigits = currentYear % 100;
+        if (lastTwoDigits < 0) lastTwoDigits += 100;
+        let divQuatre = Math.floor(lastTwoDigits / 4);
+        let sommeAnnee = lastTwoDigits + divQuatre;
+        let resteAnnee = sommeAnnee % 7;
+
+        // Remplissage de l'explication pas à pas
+        document.getElementById("hint-day").innerHTML =
+          `${currentDay} <span class="text-slate-500">(simplifié : ${currentDay % 7})</span>`;
+        document.getElementById("hint-month").innerHTML =
+          `${mc} ${isLeap && currentMonthIdx < 2 ? '<span class="text-emerald-400 font-bold ml-1">(Bissextile !)</span>' : ""}`;
+        document.getElementById("hint-century").innerHTML =
+          `${sc} <span class="text-slate-500">(siècle ${siecle}00)</span>`;
+        document.getElementById("hint-year").innerHTML =
+          `${resteAnnee} <span class="text-slate-500">(${lastTwoDigits} + ${divQuatre} = ${sommeAnnee} ➔ reste ${resteAnnee})</span>`;
+
+        let totalBrut = (currentDay % 7) + mc + sc + resteAnnee;
+        let resteFinal = totalBrut % 7;
+
+        document.getElementById("hint-formula").innerHTML =
+          `(${currentDay % 7} + ${mc} + ${sc} + ${resteAnnee}) = ${totalBrut} ➔ Reste ${resteFinal} (soit <strong>${joursNoms[correctDayIdx].toUpperCase()}</strong>)`;
+      }
+
+      function checkAnswer(chosenDayIdx) {
+        enableButtons(false);
+        const feedbackEl = document.getElementById("feedback");
+        const buttons = document.querySelectorAll(".day-btn");
+
+        // Met en valeur le bouton cliqué et le bouton correct
+        buttons.forEach((btn, idx) => {
+          let btnDayIdx = idx === 6 ? 0 : idx + 1; // Gestion de dimanche placé en dernier
+          if (btnDayIdx === correctDayIdx) {
+            btn.classList.remove("bg-slate-700", "hover:bg-slate-600");
+            btn.classList.add("bg-emerald-600", "text-white");
+          } else if (btnDayIdx === chosenDayIdx) {
+            btn.classList.remove("bg-slate-700", "hover:bg-slate-600");
+            btn.classList.add("bg-rose-600", "text-white");
+          }
+        });
+
+        if (chosenDayIdx === correctDayIdx) {
+          feedbackEl.innerHTML = "🎉 Excellent ! Bonne réponse.";
+          feedbackEl.className =
+            "text-center font-black text-xl text-emerald-400 min-h-[30px] animate-bounce";
+          streak++;
+        } else {
+          feedbackEl.innerHTML = `❌ Oups... C'était un ${joursNoms[correctDayIdx]}.`;
+          feedbackEl.className =
+            "text-center font-black text-xl text-rose-500 min-h-[30px]";
+          streak = 0;
+        }
+        document.getElementById("streak").textContent = streak;
+      }
+
+      function enableButtons(enable) {
+        const buttons = document.querySelectorAll(".day-btn");
+        buttons.forEach((btn) => {
+          btn.disabled = !enable;
+          if (enable) {
+            // Reset les couleurs d'origine
+            btn.className =
+              "day-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 py-3 rounded-xl font-bold transition";
+          }
+        });
+      }
+
+      function toggleHint() {
+        const box = document.getElementById("hint-box");
+        const btn = document.getElementById("hint-toggle-btn");
+        if (box.classList.contains("hidden")) {
+          box.classList.remove("hidden");
+          btn.textContent = "Masquer l'explication";
+        } else {
+          box.classList.add("hidden");
+          btn.textContent = "Afficher l'explication & les codes (Aide)";
+        }
+      }
+
+      document
+        .getElementById("difficulty")
+        .addEventListener("change", generateNewDate);
+
+      // Initialisation du premier round
+      generateNewDate();
+    </script>
+  </body>
+</html>
