@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brain Gym - Hub de Jeux de Mémoire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between"
+  >
+    <!-- Header -->
+    <header
+      class="bg-slate-800 border-b border-slate-700 p-6 text-center shadow-lg"
+    >
+      <h1
+        class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-amber-400 tracking-tight"
+      >
+        🧠 Brain Gym Hub
+      </h1>
+      <p class="text-sm text-slate-400 mt-2">
+        Entraîne ton cerveau et booste tes capacités de mémorisation
+      </p>
+    </header>
+
+    <!-- Sélection des Jeux -->
+    <main
+      class="max-w-4xl w-full mx-auto p-6 flex-grow flex flex-col justify-center"
+    >
+      <div class="grid md:grid-cols-2 gap-8 my-auto">
+        <!-- Carte Jeu 1: Mental Date Trainer -->
+        <div
+          class="bg-slate-800 rounded-2xl border border-slate-700 p-6 flex flex-col justify-between transition-all duration-300 hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-500/10 hover:-translate-y-1"
+        >
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span
+                class="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider"
+              >
+                Calcul Mental
+              </span>
+              <span class="text-3xl">📅</span>
+            </div>
+            <h2 class="text-2xl font-black text-amber-400 tracking-tight">
+              Mental Date Trainer
+            </h2>
+            <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+              Maîtrise le calcul mental des jours. Devine instantanément le jour
+              de la semaine pour n'importe quelle date donnée à l'aide de codes
+              mnémotechniques.
+            </p>
+          </div>
+          <div class="mt-8">
+            <a
+              href="date-trainer.html"
+              class="block w-full text-center bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 px-6 rounded-xl transition duration-200"
+            >
+              Lancer l'entraînement →
+            </a>
+          </div>
+        </div>
+
+        <!-- Carte Jeu 2: Memory PASS Pro -->
+        <div
+          class="bg-slate-800 rounded-2xl border border-slate-700 p-6 flex flex-col justify-between transition-all duration-300 hover:border-blue-500/50 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1"
+        >
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span
+                class="bg-blue-500/10 text-blue-400 border border-blue-500/30 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider"
+              >
+                Mémoire Visuelle
+              </span>
+              <span class="text-3xl">🃏</span>
+            </div>
+            <h2 class="text-2xl font-black text-blue-400 tracking-tight">
+              Memory PASS Pro
+            </h2>
+            <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+              Mémorise des séquences de cartes à jouer de plus en plus longues.
+              Suis ton évolution avec un tableau de bord statistique complet et
+              des graphiques de progression.
+            </p>
+          </div>
+          <div class="mt-8">
+            <a
+              href="memory-pass.html"
+              class="block w-full text-center bg-blue-600 hover:bg-blue-500 text-white font-black py-3 px-6 rounded-xl transition duration-200 shadow-lg shadow-blue-900/30"
+            >
+              Lancer l'entraînement →
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer
+      class="bg-slate-800/50 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500"
+    >
+      <p>Créé et déployé sur GitHub Pages 🚀</p>
+    </footer>
+  </body>
+</html>
